@@ -19,7 +19,7 @@ scrape_configs:
 
       - targets: ["185.170.113.136:9941"]
         labels:
-          server_name: "meckminecraft-survival"
+          server_name: "meckminecraft-worldmystery"
           local_name: "mc1"
           connect_ip: "185.170.113.136"
           connect_port: "25565"
