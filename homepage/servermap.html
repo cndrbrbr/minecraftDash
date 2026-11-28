@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Servermap — Minecraft im Unterricht</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0f0f13; --card-bg: #1a1a24; --border: #2a2a3a;
+  --text: #e2e8f0; --muted: #94a3b8; --accent: #6366f1;
+  --green: #4ade80; --nav-bg: #13131c; --nav-width: 260px;
+}
+body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif;
+  display: flex; min-height: 100vh; font-size: 15px; line-height: 1.7; }
+
+/* ── Sidebar nav ── */
+.main-nav { width: var(--nav-width); min-width: var(--nav-width); background: var(--nav-bg);
+  border-right: 1px solid var(--border); padding: 1.5rem 0; overflow-y: auto;
+  position: sticky; top: 0; height: 100vh; }
+.main-nav ul { list-style: none; }
+.main-nav > ul > li > a { display: block; padding: .5rem 1.5rem; color: var(--muted);
+  text-decoration: none; font-size: .85rem; font-weight: 500;
+  border-left: 3px solid transparent; transition: all .15s; }
+.main-nav > ul > li > a:hover,
+.main-nav > ul > li > a.active { color: var(--text); border-left-color: var(--accent); background: rgba(99,102,241,.08); }
+.main-nav ul ul { padding-left: 1rem; }
+.main-nav ul ul a { display: block; padding: .3rem 1.5rem; color: var(--muted);
+  text-decoration: none; font-size: .8rem; border-left: 2px solid transparent; }
+.main-nav ul ul a:hover, .main-nav ul ul a.active { color: var(--text); border-left-color: var(--accent); }
+.main-nav ul ul ul { padding-left: 1rem; }
+.main-nav ul ul ul a { font-size: .75rem; padding: .25rem 1rem; }
+
+/* ── Content ── */
+.content { flex: 1; padding: 2.5rem 3rem; max-width: 860px; }
+.content h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem;
+  padding-bottom: .75rem; border-bottom: 1px solid var(--border); }
+.content h2 { font-size: 1.3rem; font-weight: 600; margin: 1.8rem 0 .75rem; color: #c7d2fe; }
+.content h3 { font-size: 1.1rem; font-weight: 600; margin: 1.4rem 0 .5rem; color: #a5b4fc; }
+.content p { margin-bottom: 1rem; }
+.content ul, .content ol { margin: .5rem 0 1rem 1.5rem; }
+.content li { margin-bottom: .3rem; }
+.content a { color: var(--accent); text-decoration: none; }
+.content a:hover { text-decoration: underline; }
+.content pre, .content code { background: #0d1117; border: 1px solid var(--border);
+  border-radius: .4rem; font-family: 'Consolas', monospace; font-size: .85rem; }
+.content pre { padding: 1rem; overflow-x: auto; margin: 1rem 0; }
+.content code { padding: .15rem .4rem; }
+.content pre code { padding: 0; border: none; background: none; }
+.content table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.content th, .content td { padding: .6rem 1rem; border: 1px solid var(--border); text-align: left; }
+.content th { background: var(--card-bg); }
+.content img { max-width: 100%; border-radius: .5rem; margin: .5rem 0; }
+.content figure { margin: 1rem 0; }
+.content figcaption { font-size: .8rem; color: var(--muted); margin-top: .3rem; }
+.content blockquote { border-left: 3px solid var(--accent); padding-left: 1rem;
+  color: var(--muted); margin: 1rem 0; }
+.content hr { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+/* ── Post cards (news) ── */
+.post-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: .75rem;
+  padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+.post-card h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+.post-card .date { font-size: .75rem; color: var(--muted); margin-bottom: .75rem; }
+.post-card p { margin: 0; font-size: .9rem; color: var(--muted); }
+
+/* ── Mobile ── */
+@media (max-width: 768px) {
+  body { flex-direction: column; }
+  .main-nav { width: 100%; height: auto; position: static; }
+  .content { padding: 1.5rem; }
+}
+.map-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: .75rem;
+  padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+.map-card h2 { margin: 0 0 .25rem; }
+.map-card .addr { font-size: .85rem; color: var(--muted); margin-bottom: .9rem; }
+.content a.map-button { display: inline-block; background: var(--accent); color: #fff; font-weight: 600;
+  padding: .55rem 1.1rem; border-radius: .5rem; }
+.content a.map-button:hover { text-decoration: none; filter: brightness(1.1); }
+
+.content.wide { max-width: 1200px; }
+.map-wrap { overflow-x: auto; background: var(--card-bg); border: 1px solid var(--border); border-radius: .75rem;
+  padding: .75rem; margin: 1rem 0; }
+.servermap { display: block; width: 100%; min-width: 860px; height: auto; font-family: 'Segoe UI', system-ui, sans-serif; }
+.servermap .region rect { fill: #13131c; stroke: var(--border); stroke-width: 1.5; }
+.servermap .rtitle { fill: var(--text); font-size: 20px; font-weight: 700; }
+.servermap .rsub { fill: var(--muted); font-size: 13px; }
+.servermap .card { fill: #20202d; stroke: #34344a; stroke-width: 1.2; }
+.servermap .node:hover .card { stroke: var(--accent); }
+.servermap .ntitle { font-size: 16px; font-weight: 700; }
+.servermap .ntheme { fill: var(--text); font-size: 13px; }
+.servermap .naddr { fill: var(--muted); font-size: 12px; font-family: 'Consolas', monospace; }
+.servermap .nstatus { fill: var(--muted); font-size: 12px; }
+.servermap .nfig { fill: #a5b4fc; font-size: 11px; text-anchor: end; }
+.servermap .dot { fill: #64748b; }
+.servermap .dot.on { fill: var(--green); }
+.servermap .dot.off { fill: #f87171; }
+.servermap .bungee { stroke: #6366f1; stroke-width: 2.5; opacity: .75; }
+.servermap .transfer { fill: none; stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 7 6; }
+.servermap .tlabel { fill: #94a3b8; font-size: 12px; }
+.servermap .world rect { fill: #1b1b28; stroke: #6366f1; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.servermap .wtitle { fill: var(--text); font-size: 13px; font-weight: 600; text-anchor: middle; }
+.servermap .wsub { fill: var(--muted); font-size: 11px; text-anchor: middle; }
+.legend { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .85rem; color: var(--muted); margin-bottom: 1rem; }
+.legend span::before { content: ''; display: inline-block; width: 26px; height: 0; vertical-align: middle; margin-right: .45rem; }
+.legend .l-bungee::before { border-top: 3px solid #6366f1; }
+.legend .l-transfer::before { border-top: 2px dashed #94a3b8; }
+.legend .l-on::before { width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+.legend .l-off::before { width: 10px; height: 10px; border-radius: 50%; background: #f87171; }
+.swipe-hint { display: none; font-size: .8rem; color: var(--muted); }
+@media (max-width: 900px) { .swipe-hint { display: block; } }
+.updated { font-size: .8rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<nav class="main-nav">
+<ul>
+<li><a href="index.html">&#9670; Dashboard</a></li>
+<li><a href="anleitung-usb-stick.html">Anleitung USB-Stick</a></li>
+<li><a href="anleitung-java.html">Anleitung Javaversion</a></li>
+<li><a href="news.html">Neuigkeiten</a></li>
+<li><a href="das-projekt.html">Das Projekt: Minecraft Unterricht in der Schule</a>
+<ul>
+<li><a href="arbeiten-im-projekt.html">Arbeiten im Projekt</a></li>
+<li><a href="das-team.html">Das Team</a></li>
+<li><a href="minecraft.html">Minecraft</a></li>
+<li><a href="sample-page-2.html">Projekt-Inhalte</a></li>
+<li><a href="beispiele-fur-inhalte-unterrichtsfacher.html">Themen für den Geschichts-Unterricht</a></li>
+<li><a href="beispiele-fur-mathematik.html">Themen für den Mathematik-Unterricht</a></li>
+<li><a href="warum-in-der-schule.html">Warum in der Schule?</a></li>
+</ul></li>
+<li><a href="album.html">Filme</a></li>
+<li><a href="infos-zu-minecraft.html">Infos zu Minecraft</a>
+<ul>
+<li><a href="minecraft-build-con.html">MineCraft Build-Con</a></li>
+<li><a href="mobel-bauen.html">Möbel bauen</a></li>
+<li><a href="tips-fur-admins.html">Tips für Admins</a>
+<ul>
+<li><a href="eigenen-server-aufbauen.html">Eigenen Server aufbauen</a></li>
+<li><a href="mapcrafter-einrichten.html">Mapcrafter einrichten</a></li>
+</ul></li>
+</ul></li>
+<li><a href="java.html">Java</a>
+<ul>
+<li><a href="das-erste-plugin.html">Das erste Plugin</a></li>
+<li><a href="die-programme.html">Die Programme</a></li>
+<li><a href="entwicklung-einrichten.html">Entwicklung einrichten</a></li>
+<li><a href="geomaptools-minecraft-plugin.html">geomaptools minecraft plugin</a></li>
+<li><a href="lokaler-server-zum-uben.html">Lokaler Server zum Üben</a></li>
+</ul></li>
+<li><a href="javascript.html">Javascript</a>
+<ul>
+<li><a href="blumenbeet-und-blumenkuebel.html">Blumenbeet und Blumenkuebel</a></li>
+<li><a href="ein-script-ausfuhren.html">Ein Script ausführen</a></li>
+<li><a href="filmtutor.html">FilmTutor</a></li>
+<li><a href="hochhaus-bauen.html">Hochhaus bauen</a></li>
+<li><a href="mit-farben-bauen.html">Mit Farben bauen</a></li>
+<li><a href="wtc-javascript-source.html">WTC Javascript Source</a></li>
+<li><a href="wtc-twin-towers-bauen.html">WTC Twin Towers bauen</a></li>
+</ul></li>
+<li><a href="massstab-und-blocke.html">Messen und Bauen</a>
+<ul>
+<li><a href="massstab.html">Unser Massstab</a></li>
+</ul></li>
+<li><a href="datenschutzerklarung.html">Datenschutz</a></li>
+<li><a href="server.html">Server-Status</a></li>
+<li><a href="servermap.html" class="active">Servermap</a></li>
+<li><a href="welt-ansicht.html">3D Welt-Ansicht</a></li>
+<li><a href="https://cndrbrbr.github.io/inigresso/" target="_blank" rel="noopener">Spielanleitungen</a>
+<ul>
+<li><a href="https://cndrbrbr.github.io/inigresso/" target="_blank" rel="noopener">Inigresso &#8599;</a></li>
+<li><a href="https://cndrbrbr.github.io/buildcontest/" target="_blank" rel="noopener">Buildcontest &#8599;</a></li>
+</ul></li>
+</ul>
+</nav>
+
+<main class="content wide">
+<h1>Servermap</h1>
+<p class="lead">Alle Minecraft-Server auf einen Blick: auf welchem Rechner sie laufen, worum es geht und wie du hinkommst.
+Status und Spielerzahl aktualisieren sich alle 30 Sekunden.</p>
+<div class="legend">
+<span class="l-bungee">direkt aus der Lobby (BungeeCord)</span>
+<span class="l-transfer">Weiterleitung per Figur in der Lobby</span>
+<span class="l-on">online</span><span class="l-off">offline</span>
+</div>
+<p class="swipe-hint">↔ Die Karte lässt sich seitlich wischen.</p>
+<div class="map-wrap">
+<svg viewBox="0 0 1140 720" role="img" aria-labelledby="mapTitle mapDesc" class="servermap">
+<title id="mapTitle">Servermap</title><desc id="mapDesc">Drei Rechner mit ihren Minecraft-Servern und wie man von der Lobby zu ihnen kommt.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+<g class="region"><rect x="20" y="20" width="540" height="680" rx="18"/><text x="40" y="52" class="rtitle">meckminecraft.de</text><text x="40" y="72" class="rsub">Verbinden mit: meckminecraft.de → Lobby</text></g>
+<g class="region"><rect x="595" y="20" width="525" height="500" rx="18"/><text x="615" y="52" class="rtitle">cndrbrbr.de · nc3</text><text x="615" y="72" class="rsub">Verbinden mit: 2.56.99.112 und Port</text></g>
+<g class="region"><rect x="595" y="540" width="525" height="160" rx="18"/><text x="615" y="572" class="rtitle">codefield</text><text x="615" y="592" class="rsub">Verbinden mit: 89.58.11.96</text></g>
+<line class="bungee" x1="290" y1="198.0" x2="290" y2="562.0"/>
+<line class="bungee" x1="290" y1="350" x2="278.0" y2="350"/>
+<circle cx="290" cy="350" r="4" fill="#6366f1"/>
+<line class="bungee" x1="290" y1="350" x2="302.0" y2="350"/>
+<circle cx="290" cy="350" r="4" fill="#6366f1"/>
+<line class="bungee" x1="290" y1="480" x2="278.0" y2="480"/>
+<circle cx="290" cy="480" r="4" fill="#6366f1"/>
+<line class="bungee" x1="290" y1="480" x2="302.0" y2="480"/>
+<circle cx="290" cy="480" r="4" fill="#6366f1"/>
+<line class="bungee" x1="172.0" y1="150" x2="152" y2="150"/>
+<g class="world"><rect x="32" y="120" width="120" height="60" rx="10"/><text x="92" y="146" class="wtitle">Schulcampus</text><text x="92" y="166" class="wsub">Welt zum Anschauen</text></g>
+<line class="bungee" x1="408.0" y1="150" x2="428" y2="150"/>
+<g class="world"><rect x="428" y="120" width="120" height="60" rx="10"/><text x="488" y="146" class="wtitle">Minion</text><text x="488" y="166" class="wsub">Welt zum Anschauen</text></g>
+<path class="transfer" d="M290,102.0 V78 H578 V630 H858.0" marker-end="url(#arrow)"/>
+<path class="transfer" d="M578,280 H608.0" marker-end="url(#arrow)"/>
+<text x="302" y="72" class="tlabel">Figur in der Lobby anklicken → anderer Rechner</text>
+<g class="node" data-server="meckminecraft-lobby" id="node-lobby">
+<rect x="172.0" y="102.0" width="236" height="96" rx="12" class="card"/>
+<rect x="172.0" y="112.0" width="5" height="76" rx="2" fill="#818cf8"/>
+<text x="190.0" y="129.0" class="ntitle" fill="#818cf8">Lobby</text>
+<text x="190.0" y="150.0" class="ntheme">Eingangswelt mit Spielfiguren</text>
+<text x="190.0" y="170.0" class="naddr">meckminecraft.de</text>
+<circle cx="194.0" cy="185.0" r="5" class="dot" id="dot-lobby"/>
+<text x="205.0" y="189.0" class="nstatus" id="st-lobby">…</text>
+</g>
+<g class="node" data-server="meckminecraft-survival" id="node-m1">
+<rect x="42.0" y="302.0" width="236" height="96" rx="12" class="card"/>
+<rect x="42.0" y="312.0" width="5" height="76" rx="2" fill="#d9a441"/>
+<text x="60.0" y="329.0" class="ntitle" fill="#d9a441">WorldMystery Survival</text>
+<text x="60.0" y="350.0" class="ntheme">Survival mit Rätselgeschichte</text>
+<text x="60.0" y="370.0" class="naddr">über die Lobby · mc1</text>
+<circle cx="64.0" cy="385.0" r="5" class="dot" id="dot-m1"/>
+<text x="75.0" y="389.0" class="nstatus" id="st-m1">…</text>
+</g>
+<g class="node" data-server="meckminecraft-inigresso" id="node-m2">
+<rect x="302.0" y="302.0" width="236" height="96" rx="12" class="card"/>
+<rect x="302.0" y="312.0" width="5" height="76" rx="2" fill="#7cf04a"/>
+<text x="320.0" y="329.0" class="ntitle" fill="#7cf04a">Inigresso</text>
+<text x="320.0" y="350.0" class="ntheme">Portale erobern, Felder aufspannen</text>
+<text x="320.0" y="370.0" class="naddr">über die Lobby · mc2</text>
+<circle cx="324.0" cy="385.0" r="5" class="dot" id="dot-m2"/>
+<text x="335.0" y="389.0" class="nstatus" id="st-m2">…</text>
+<text x="526.0" y="389.0" class="nfig">◆ Lobby-Figur</text>
+</g>
+<g class="node" data-server="mm-mc3" id="node-m3">
+<rect x="42.0" y="432.0" width="236" height="96" rx="12" class="card"/>
+<rect x="42.0" y="442.0" width="5" height="76" rx="2" fill="#38bdf8"/>
+<text x="60.0" y="459.0" class="ntitle" fill="#38bdf8">JavaScript Workshop 1</text>
+<text x="60.0" y="480.0" class="ntheme">Programmieren lernen</text>
+<text x="60.0" y="500.0" class="naddr">über die Lobby · mc3</text>
+<circle cx="64.0" cy="515.0" r="5" class="dot" id="dot-m3"/>
+<text x="75.0" y="519.0" class="nstatus" id="st-m3">…</text>
+</g>
+<g class="node" data-server="mm-mc4" id="node-m4">
+<rect x="302.0" y="432.0" width="236" height="96" rx="12" class="card"/>
+<rect x="302.0" y="442.0" width="5" height="76" rx="2" fill="#38bdf8"/>
+<text x="320.0" y="459.0" class="ntitle" fill="#38bdf8">JavaScript Workshop 2</text>
+<text x="320.0" y="480.0" class="ntheme">Programmieren lernen</text>
+<text x="320.0" y="500.0" class="naddr">über die Lobby · mc4</text>
+<circle cx="324.0" cy="515.0" r="5" class="dot" id="dot-m4"/>
+<text x="335.0" y="519.0" class="nstatus" id="st-m4">…</text>
+</g>
+<g class="node" data-server="mm-mc5" id="node-m5">
+<rect x="172.0" y="562.0" width="236" height="96" rx="12" class="card"/>
+<rect x="172.0" y="572.0" width="5" height="76" rx="2" fill="#e0a050"/>
+<text x="190.0" y="589.0" class="ntitle" fill="#e0a050">MeckTown</text>
+<text x="190.0" y="610.0" class="ntheme">Stadt der Zukunft</text>
+<text x="190.0" y="630.0" class="naddr">über die Lobby · mc5</text>
+<circle cx="194.0" cy="645.0" r="5" class="dot" id="dot-m5"/>
+<text x="205.0" y="649.0" class="nstatus" id="st-m5">…</text>
+<text x="396.0" y="649.0" class="nfig">◆ Lobby-Figur</text>
+</g>
+<g class="node" data-server="nc3-lifesteal" id="node-n1">
+<rect x="612.0" y="102.0" width="236" height="96" rx="12" class="card"/>
+<rect x="612.0" y="112.0" width="5" height="76" rx="2" fill="#f97316"/>
+<text x="630.0" y="129.0" class="ntitle" fill="#f97316">A Ice and Fire</text>
+<text x="630.0" y="150.0" class="ntheme">Forge-Server eines Schülers</text>
+<text x="630.0" y="170.0" class="naddr">2.56.99.112:25565</text>
+<circle cx="634.0" cy="185.0" r="5" class="dot" id="dot-n1"/>
+<text x="645.0" y="189.0" class="nstatus" id="st-n1">…</text>
+</g>
+<g class="node" data-server="nc3-build-contest-game" id="node-n2">
+<rect x="862.0" y="102.0" width="236" height="96" rx="12" class="card"/>
+<rect x="862.0" y="112.0" width="5" height="76" rx="2" fill="#ffd24a"/>
+<text x="880.0" y="129.0" class="ntitle" fill="#ffd24a">BuildContest</text>
+<text x="880.0" y="150.0" class="ntheme">Bauwettbewerbe der AG</text>
+<text x="880.0" y="170.0" class="naddr">2.56.99.112:25566</text>
+<circle cx="884.0" cy="185.0" r="5" class="dot" id="dot-n2"/>
+<text x="895.0" y="189.0" class="nstatus" id="st-n2">…</text>
+<text x="1086.0" y="189.0" class="nfig">◆ Lobby-Figur</text>
+</g>
+<g class="node" data-server="nc3-OnyxCraft" id="node-n3">
+<rect x="612.0" y="232.0" width="236" height="96" rx="12" class="card"/>
+<rect x="612.0" y="242.0" width="5" height="76" rx="2" fill="#b07cff"/>
+<text x="630.0" y="259.0" class="ntitle" fill="#b07cff">OnyxCraft</text>
+<text x="630.0" y="280.0" class="ntheme">Survival, fair</text>
+<text x="630.0" y="300.0" class="naddr">2.56.99.112:25567</text>
+<circle cx="634.0" cy="315.0" r="5" class="dot" id="dot-n3"/>
+<text x="645.0" y="319.0" class="nstatus" id="st-n3">…</text>
+<text x="836.0" y="319.0" class="nfig">◆ Lobby-Figur</text>
+</g>
+<g class="node" data-server="nc3-Softsurvival" id="node-n4">
+<rect x="862.0" y="232.0" width="236" height="96" rx="12" class="card"/>
+<rect x="862.0" y="242.0" width="5" height="76" rx="2" fill="#8fe3a0"/>
+<text x="880.0" y="259.0" class="ntitle" fill="#8fe3a0">SoftSurvival</text>
+<text x="880.0" y="280.0" class="ntheme">Entspanntes Überleben</text>
+<text x="880.0" y="300.0" class="naddr">2.56.99.112:25568</text>
+<circle cx="884.0" cy="315.0" r="5" class="dot" id="dot-n4"/>
+<text x="895.0" y="319.0" class="nstatus" id="st-n4">…</text>
+<text x="1086.0" y="319.0" class="nfig">◆ Lobby-Figur</text>
+</g>
+<g class="node" data-server="nc3-EhleTomo" id="node-n5">
+<rect x="612.0" y="362.0" width="236" height="96" rx="12" class="card"/>
+<rect x="612.0" y="372.0" width="5" height="76" rx="2" fill="#60a5fa"/>
+<text x="630.0" y="389.0" class="ntitle" fill="#60a5fa">The Ehle&#x27;s World</text>
+<text x="630.0" y="410.0" class="ntheme">Welt mit Online-Karte</text>
+<text x="630.0" y="430.0" class="naddr">2.56.99.112:25569</text>
+<circle cx="634.0" cy="445.0" r="5" class="dot" id="dot-n5"/>
+<text x="645.0" y="449.0" class="nstatus" id="st-n5">…</text>
+</g>
+<g class="node" data-server="nc3-VaPvP" id="node-n6">
+<rect x="862.0" y="362.0" width="236" height="96" rx="12" class="card"/>
+<rect x="862.0" y="372.0" width="5" height="76" rx="2" fill="#ef4444"/>
+<text x="880.0" y="389.0" class="ntitle" fill="#ef4444">VaPvP</text>
+<text x="880.0" y="410.0" class="ntheme">Varo mit PvP: ein Leben, Teams</text>
+<text x="880.0" y="430.0" class="naddr">2.56.99.112:25570</text>
+<circle cx="884.0" cy="445.0" r="5" class="dot" id="dot-n6"/>
+<text x="895.0" y="449.0" class="nstatus" id="st-n6">…</text>
+<text x="1086.0" y="449.0" class="nfig">◆ Lobby-Figur</text>
+</g>
+<g class="node" data-server="codefield-javascript" id="node-c1">
+<rect x="862.0" y="582.0" width="236" height="96" rx="12" class="card"/>
+<rect x="862.0" y="592.0" width="5" height="76" rx="2" fill="#38bdf8"/>
+<text x="880.0" y="609.0" class="ntitle" fill="#38bdf8">JavaScript-Server</text>
+<text x="880.0" y="630.0" class="ntheme">Programmieren lernen</text>
+<text x="880.0" y="650.0" class="naddr">89.58.11.96</text>
+<circle cx="884.0" cy="665.0" r="5" class="dot" id="dot-c1"/>
+<text x="895.0" y="669.0" class="nstatus" id="st-c1">…</text>
+<text x="1086.0" y="669.0" class="nfig">◆ Lobby-Figur</text>
+</g>
+</svg>
+</div>
+<p class="updated" id="updated"></p>
+<h2>So kommst du hin</h2>
+<ul>
+<li><strong>meckminecraft.de</strong>: Server-Adresse <code>meckminecraft.de</code>. Du landest in der Lobby und wählst dort dein Spiel über die Figuren oder den Kompass.</li>
+<li><strong>Server auf nc3 und codefield</strong>: über die Figuren in der Lobby (◆) oder direkt mit Adresse und Port, z.&nbsp;B. <code>2.56.99.112:25570</code> für VaPvP.</li>
+</ul>
+</main>
+<script>
+(() => {
+  const API = '/api/prometheus/api/v1/query?query=';
+  const nodes = [...document.querySelectorAll('.servermap .node')];
+  async function q(expr) {
+    const r = await fetch(API + encodeURIComponent(expr));
+    if (!r.ok) throw new Error(r.status);
+    return (await r.json()).data.result;
+  }
+  async function refresh() {
+    try {
+      const [up, players] = await Promise.all([
+        q('max by (server_name) (up{job="minecraft"})'),
+        q('sum by (server_name) (mc_players_online_total)')]);
+      const U = {}, P = {};
+      up.forEach(r => U[r.metric.server_name] = +r.value[1]);
+      players.forEach(r => P[r.metric.server_name] = +r.value[1]);
+      for (const n of nodes) {
+        const id = n.id.slice(5), s = n.dataset.server;
+        const dot = document.getElementById('dot-' + id), st = document.getElementById('st-' + id);
+        dot.classList.remove('on', 'off');
+        if (!(s in U)) { st.textContent = 'Status unbekannt'; continue; }
+        if (U[s] === 1) {
+          dot.classList.add('on');
+          const p = P[s] ?? 0;
+          st.textContent = p === 1 ? '1 Spieler online' : p + ' Spieler online';
+        } else { dot.classList.add('off'); st.textContent = 'offline'; }
+      }
+      document.getElementById('updated').textContent = 'Stand: ' + new Date().toLocaleTimeString('de-DE');
+    } catch (e) {
+      nodes.forEach(n => document.getElementById('st-' + n.id.slice(5)).textContent = 'Status nicht abrufbar');
+    }
+  }
+  refresh();
+  setInterval(refresh, 30000);
+})();
+</script>
+</body>
+</html>

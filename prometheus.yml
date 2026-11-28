@@ -87,6 +87,13 @@ scrape_configs:
           connect_ip: "2.56.99.112"
           connect_port: "25569"
 
+      - targets: ["2.56.99.112:9946"]
+        labels:
+          server_name: "nc3-VaPvP"
+          local_name: "mc6"
+          connect_ip: "2.56.99.112"
+          connect_port: "25570"
+
   # Systemwerte der Server (node_exporter, Basic-Auth). Lokal ergänzt 2026-10-17.
   - job_name: "node"
     basic_auth:

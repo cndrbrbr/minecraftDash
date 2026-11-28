@@ -1,7 +1,7 @@
 {
   "codefield-javascript": "JavaScript Minecraft Workshop",
   "meckminecraft-lobby": "MeckMinecraft Lobby",
-  "meckminecraft-survival": "Survival",
+  "meckminecraft-survival": "WorldMystery Survival",
   "meckminecraft-inigresso": "Inigresso",
   "mm-mc3": "JavaScript Workshop 1",
   "mm-mc4": "JavaScript Workshop 2",
@@ -10,5 +10,6 @@
   "nc3-build-contest-game": "Build Contest KAG-Minecraft-AG",
   "nc3-OnyxCraft": "OnyxCraft",
   "nc3-Softsurvival": "SoftSurvival",
-  "nc3-EhleTomo": "The Ehle's World"
+  "nc3-EhleTomo": "The Ehle's World",
+  "nc3-VaPvP": "VaPvP – Varo mit PvP"
 }
