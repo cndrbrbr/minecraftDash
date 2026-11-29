@@ -170,12 +170,12 @@ Status und Spielerzahl aktualisieren sich alle 30 Sekunden.</p>
 </div>
 <p class="swipe-hint">↔ Die Karte lässt sich seitlich wischen.</p>
 <div class="map-wrap">
-<svg viewBox="0 0 1140 720" role="img" aria-labelledby="mapTitle mapDesc" class="servermap">
+<svg viewBox="0 0 1140 850" role="img" aria-labelledby="mapTitle mapDesc" class="servermap">
 <title id="mapTitle">Servermap</title><desc id="mapDesc">Drei Rechner mit ihren Minecraft-Servern und wie man von der Lobby zu ihnen kommt.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
-<g class="region"><rect x="20" y="20" width="540" height="680" rx="18"/><text x="40" y="52" class="rtitle">meckminecraft.de</text><text x="40" y="72" class="rsub">Verbinden mit: meckminecraft.de → Lobby</text></g>
-<g class="region"><rect x="595" y="20" width="525" height="500" rx="18"/><text x="615" y="52" class="rtitle">cndrbrbr.de · nc3</text><text x="615" y="72" class="rsub">Verbinden mit: 2.56.99.112 und Port</text></g>
-<g class="region"><rect x="595" y="540" width="525" height="160" rx="18"/><text x="615" y="572" class="rtitle">codefield</text><text x="615" y="592" class="rsub">Verbinden mit: 89.58.11.96</text></g>
+<g class="region"><rect x="20" y="20" width="540" height="810" rx="18"/><text x="40" y="52" class="rtitle">meckminecraft.de</text><text x="40" y="72" class="rsub">Verbinden mit: meckminecraft.de → Lobby</text></g>
+<g class="region"><rect x="595" y="20" width="525" height="630" rx="18"/><text x="615" y="52" class="rtitle">cndrbrbr.de · nc3</text><text x="615" y="72" class="rsub">Verbinden mit: 2.56.99.112 und Port</text></g>
+<g class="region"><rect x="595" y="670" width="525" height="160" rx="18"/><text x="615" y="702" class="rtitle">codefield</text><text x="615" y="722" class="rsub">Verbinden mit: 89.58.11.96</text></g>
 <line class="bungee" x1="290" y1="198.0" x2="290" y2="562.0"/>
 <line class="bungee" x1="290" y1="350" x2="278.0" y2="350"/>
 <circle cx="290" cy="350" r="4" fill="#6366f1"/>
@@ -189,8 +189,9 @@ Status und Spielerzahl aktualisieren sich alle 30 Sekunden.</p>
 <g class="world"><rect x="32" y="120" width="120" height="60" rx="10"/><text x="92" y="146" class="wtitle">Schulcampus</text><text x="92" y="166" class="wsub">Welt zum Anschauen</text></g>
 <line class="bungee" x1="408.0" y1="150" x2="428" y2="150"/>
 <g class="world"><rect x="428" y="120" width="120" height="60" rx="10"/><text x="488" y="146" class="wtitle">Minion</text><text x="488" y="166" class="wsub">Welt zum Anschauen</text></g>
-<path class="transfer" d="M290,102.0 V78 H578 V630 H858.0" marker-end="url(#arrow)"/>
+<path class="transfer" d="M290,102.0 V78 H578 V760 H858.0" marker-end="url(#arrow)"/>
 <path class="transfer" d="M578,280 H608.0" marker-end="url(#arrow)"/>
+<path class="transfer" d="M578,540 H608.0" marker-end="url(#arrow)"/>
 <text x="302" y="72" class="tlabel">Figur in der Lobby anklicken → anderer Rechner</text>
 <g class="node" data-server="meckminecraft-lobby" id="node-lobby">
 <rect x="172.0" y="102.0" width="236" height="96" rx="12" class="card"/>
@@ -306,22 +307,32 @@ Status und Spielerzahl aktualisieren sich alle 30 Sekunden.</p>
 <text x="895.0" y="449.0" class="nstatus" id="st-n6">…</text>
 <text x="1086.0" y="449.0" class="nfig">◆ Lobby-Figur</text>
 </g>
+<g class="node" data-server="nc3-RoboFortress-Test" id="node-n7">
+<rect x="612.0" y="492.0" width="236" height="96" rx="12" class="card"/>
+<rect x="612.0" y="502.0" width="5" height="76" rx="2" fill="#3fd8e8"/>
+<text x="630.0" y="519.0" class="ntitle" fill="#3fd8e8">RoboFortress</text>
+<text x="630.0" y="540.0" class="ntheme">Koop gegen Roboter · Testserver</text>
+<text x="630.0" y="560.0" class="naddr">2.56.99.112:25571</text>
+<circle cx="634.0" cy="575.0" r="5" class="dot" id="dot-n7"/>
+<text x="645.0" y="579.0" class="nstatus" id="st-n7">…</text>
+<text x="836.0" y="579.0" class="nfig">◆ Lobby-Figur</text>
+</g>
 <g class="node" data-server="codefield-javascript" id="node-c1">
-<rect x="862.0" y="582.0" width="236" height="96" rx="12" class="card"/>
-<rect x="862.0" y="592.0" width="5" height="76" rx="2" fill="#38bdf8"/>
-<text x="880.0" y="609.0" class="ntitle" fill="#38bdf8">JavaScript-Server</text>
-<text x="880.0" y="630.0" class="ntheme">Programmieren lernen</text>
-<text x="880.0" y="650.0" class="naddr">89.58.11.96</text>
-<circle cx="884.0" cy="665.0" r="5" class="dot" id="dot-c1"/>
-<text x="895.0" y="669.0" class="nstatus" id="st-c1">…</text>
-<text x="1086.0" y="669.0" class="nfig">◆ Lobby-Figur</text>
+<rect x="862.0" y="712.0" width="236" height="96" rx="12" class="card"/>
+<rect x="862.0" y="722.0" width="5" height="76" rx="2" fill="#38bdf8"/>
+<text x="880.0" y="739.0" class="ntitle" fill="#38bdf8">JavaScript-Server</text>
+<text x="880.0" y="760.0" class="ntheme">Programmieren lernen</text>
+<text x="880.0" y="780.0" class="naddr">89.58.11.96</text>
+<circle cx="884.0" cy="795.0" r="5" class="dot" id="dot-c1"/>
+<text x="895.0" y="799.0" class="nstatus" id="st-c1">…</text>
+<text x="1086.0" y="799.0" class="nfig">◆ Lobby-Figur</text>
 </g>
 </svg>
 </div>
 <p class="updated" id="updated"></p>
 <h2>So kommst du hin</h2>
 <ul>
-<li><strong>meckminecraft.de</strong>: Server-Adresse <code>meckminecraft.de</code>. Du landest in der Lobby und wählst dort dein Spiel über die Figuren oder den Kompass.</li>
+<li><strong>meckminecraft.de</strong>: Server-Adresse <code>meckminecraft.de</code>. Du landest in der Lobby und wählst dort dein Spiel über die Figuren oder den Kompass. VaPvP und RoboFortress stehen auf der Spiele-Plattform östlich der Eingangsinsel (Brücke am Inselrand).</li>
 <li><strong>Server auf nc3 und codefield</strong>: über die Figuren in der Lobby (◆) oder direkt mit Adresse und Port, z.&nbsp;B. <code>2.56.99.112:25570</code> für VaPvP.</li>
 </ul>
 </main>
