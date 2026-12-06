@@ -68,6 +68,10 @@
 
     header h1 span { color: var(--accent); }
 
+    .header-brand { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .site-banner { display: block; width: 240px; height: auto; border-radius: .4rem;
+      border: 1px solid var(--border); }
+
     .header-meta {
       font-size: .8rem;
       color: var(--muted);
@@ -325,7 +329,10 @@
 
 <div class="page-wrap">
 <header>
+  <div class="header-brand">
+  <a href="spiele.html" title="Alle Spiele"><img class="site-banner" src="images/meckminecraft-banner.png" alt="MeckMinecraft – Minecraft im Unterricht" width="240" height="60"></a>
   <h1>&#9670; <span>Minecraft</span> Server Dashboard K.A.G.-Meckenheim</h1>
+  </div>
   <div class="header-meta">
     <div id="last-updated">Lade...</div>
     <div id="countdown"></div>
