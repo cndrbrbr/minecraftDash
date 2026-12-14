@@ -19,6 +19,12 @@ karte-inigresso.meckminecraft.de {
 	reverse_proxy mc2:8100
 }
 
+# BlueMap Schulcampus (meck lobby, Welt schulcampus). Von Hand ergaenzt 2026-12-14.
+karte-campus.meckminecraft.de {
+	encode zstd gzip
+	reverse_proxy lobby:8100
+}
+
 # Grafana über HTTPS (vorher direkt :3000 per HTTP). Von Hand ergänzt 2026-11-16.
 grafana.meckminecraft.de {
 	reverse_proxy grafana:3000
